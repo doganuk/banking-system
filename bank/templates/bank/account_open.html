@@ -1,0 +1,56 @@
+{% extends "bank/base.html" %}
+{% block title %}Open accounts{% endblock %}
+{% block content %}
+<h1 class="h4 mb-1">Open savings accounts</h1>
+<p class="text-muted small mb-3">Add one row per user. Account numbers are generated automatically and every account starts with the configured initial balance. Accounts are active immediately.</p>
+
+<form method="post" novalidate>{% csrf_token %}
+  {{ formset.management_form }}
+  {% for e in formset.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+
+  <div id="rows">
+    {% for form in formset %}
+      {% include "bank/_account_row.html" %}
+    {% endfor %}
+  </div>
+
+  {% if not formset.forms.0.fields.user.queryset.exists %}
+    <div class="alert alert-info">There are no registered users without an account.</div>
+  {% endif %}
+
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-primary" id="add-row"><i class="bi bi-plus-lg"></i> Add another account</button>
+    <button class="btn btn-primary ms-auto"><i class="bi bi-check-lg"></i> Open accounts</button>
+  </div>
+</form>
+
+<template id="empty-row">{% with form=formset.empty_form %}{% include "bank/_account_row.html" %}{% endwith %}</template>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const rows = document.getElementById("rows");
+  const total = document.getElementById("id_form-TOTAL_FORMS");
+  const template = document.getElementById("empty-row").innerHTML;
+
+  document.getElementById("add-row").addEventListener("click", () => {
+    rows.insertAdjacentHTML("beforeend", template.replace(/__prefix__/g, total.value));
+    total.value = Number(total.value) + 1;
+  });
+
+  rows.addEventListener("click", (e) => {
+    const btn = e.target.closest(".remove-row");
+    if (!btn || rows.children.length === 1) return;
+    btn.closest(".account-row").remove();
+    // Re-number remaining rows so the formset indexes stay consecutive.
+    [...rows.children].forEach((row, i) => {
+      row.querySelectorAll("[name],[id],[for]").forEach((el) => {
+        ["name", "id", "for"].forEach((attr) => {
+          if (el.hasAttribute(attr)) el.setAttribute(attr, el.getAttribute(attr).replace(/form-\d+-/, `form-${i}-`));
+        });
+      });
+    });
+    total.value = rows.children.length;
+  });
+</script>
+{% endblock %}

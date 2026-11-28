@@ -1,0 +1,16 @@
+{% load humanize %}
+<div class="card p-4 mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-md">
+      <div class="text-muted small">Account holder</div>
+      <div class="h5 mb-1">{{ account.full_name }}</div>
+      <div class="small text-muted">Account no: <span class="font-mono">{{ account.account_number }}</span>
+        · DOB: {{ account.date_of_birth|date:"Y-m-d" }} · {{ account.address }}</div>
+    </div>
+    <div class="col-md-auto text-md-end">
+      <div class="text-muted small">Balance</div>
+      <div class="display-6 fw-semibold">{{ account.balance|floatformat:2|intcomma }} <span class="fs-5">{{ account.currency }}</span></div>
+      <span class="badge {% if account.is_active %}bg-success{% else %}bg-secondary{% endif %}">{% if account.is_active %}Active{% else %}Inactive{% endif %}</span>
+    </div>
+  </div>
+</div>

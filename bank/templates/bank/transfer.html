@@ -1,0 +1,25 @@
+{% extends "bank/base.html" %}
+{% load humanize %}
+{% block title %}Transfer{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h1 class="h4 mb-3">Fund transfer</h1>
+    <div class="card p-4">
+      <p class="small text-muted mb-3">
+        From <span class="font-mono">{{ account.account_number }}</span> ·
+        Available: <strong>{{ account.balance|floatformat:2|intcomma }} {{ account.currency }}</strong>
+      </p>
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "bank/_form.html" %}
+        <div class="alert alert-light border small">
+          <i class="bi bi-info-circle"></i>
+          Transfers in {{ base_currency }} have no conversion fee. Transfers in other currencies are converted
+          at the live rate and a {{ spread_percent|floatformat:0 }}% spread is added to the amount debited from your account.
+        </div>
+        <button class="btn btn-primary w-100"><i class="bi bi-send"></i> Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

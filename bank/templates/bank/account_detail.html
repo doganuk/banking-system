@@ -1,0 +1,8 @@
+{% extends "bank/base.html" %}
+{% block title %}Account {{ account.account_number }}{% endblock %}
+{% block content %}
+<a href="{% url 'account_list' %}" class="small"><i class="bi bi-arrow-left"></i> All accounts</a>
+<h1 class="h4 mt-2 mb-3">Account details <span class="text-muted small">({{ account.user.username }})</span></h1>
+{% include "bank/_account_summary.html" %}
+{% include "bank/_transactions.html" %}
+{% endblock %}

@@ -1,0 +1,15 @@
+<div class="card p-3 mb-3 account-row">
+  {% for e in form.non_field_errors %}<div class="text-danger small mb-2">{{ e }}</div>{% endfor %}
+  <div class="row g-2">
+    {% for field in form %}
+      <div class="col-md-6 col-lg{% if field.name == 'address' %}-3{% endif %}">
+        <label class="form-label small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="col-auto d-flex align-items-end">
+      <button type="button" class="btn btn-outline-danger remove-row" title="Remove row"><i class="bi bi-trash"></i></button>
+    </div>
+  </div>
+</div>

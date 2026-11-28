@@ -1,0 +1,10 @@
+{% extends "bank/_auth_card.html" %}
+{% block title %}Login{% endblock %}
+{% block card %}
+<h1 class="h4 mb-3">Login</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "bank/_form.html" %}
+  <button class="btn btn-primary w-100">Continue</button>
+</form>
+<p class="text-center mt-3 mb-0 small">No account? <a href="{% url 'register' %}">Register</a></p>
+{% endblock %}
