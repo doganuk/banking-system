@@ -90,7 +90,7 @@ Secrets come from a `.env` file (see [.env.example](.env.example)):
 Requirements: Python 3.12+ and an exchangeratesapi.io API key (free plan).
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/doganuk/banking-system.git
 cd banking-system
 
 python3 -m venv .venv
