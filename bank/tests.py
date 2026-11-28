@@ -143,3 +143,18 @@ class PageRenderTests(TestCase):
         resp = self.client.post(reverse("account_open"), data)
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(Account.objects.count(), 2)
+
+
+class SessionUxTests(TestCase):
+    def test_logout_via_get_redirects_to_login(self):
+        self.client.force_login(User.objects.create_user(username="u", password="x"))
+        resp = self.client.get(reverse("logout"))
+        self.assertRedirects(resp, reverse("login"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_stale_csrf_token_redirects_back_with_message(self):
+        from django.test import Client
+        client = Client(enforce_csrf_checks=True)
+        resp = client.post(reverse("login"), {"username": "x", "password": "y"}, follow=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Your session changed")

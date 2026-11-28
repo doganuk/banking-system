@@ -10,7 +10,6 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction as db_transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
 
 from .forms import AccountFilterForm, AccountOpenFormSet, LoginForm, RegisterForm, TOTPForm, TransferForm
 from .models import Account, User
@@ -79,10 +78,15 @@ def two_factor_view(request):
     return render(request, "bank/two_factor.html", context)
 
 
-@require_POST
 def logout_view(request):
     logout(request)
     return redirect("login")
+
+
+def csrf_failure(request, reason=""):
+    """Friendly replacement for Django's CSRF error page (e.g. stale form after login in another tab)."""
+    messages.warning(request, "Your session changed (for example you logged in or out in another tab). Please try again.")
+    return redirect(request.path)
 
 
 # ---------------------------------------------------------------------------
