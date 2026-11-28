@@ -111,7 +111,8 @@ def account_open(request):
         numbers = ", ".join(a.account_number for a in accounts)
         messages.success(request, f"{len(accounts)} account(s) opened: {numbers}")
         return redirect("account_list")
-    return render(request, "bank/account_open.html", {"formset": formset})
+    has_eligible_users = User.objects.filter(is_staff=False, account__isnull=True).exists()
+    return render(request, "bank/account_open.html", {"formset": formset, "has_eligible_users": has_eligible_users})
 
 
 @admin_required

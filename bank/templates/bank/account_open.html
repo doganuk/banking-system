@@ -4,6 +4,14 @@
 <h1 class="h4 mb-1">Open savings accounts</h1>
 <p class="text-muted small mb-3">Add one row per user. Account numbers are generated automatically and every account starts with the configured initial balance. Accounts are active immediately.</p>
 
+{% if not has_eligible_users %}
+  <div class="card p-5 text-center">
+    <i class="bi bi-people display-5 text-muted"></i>
+    <h2 class="h5 mt-3">No users waiting for an account</h2>
+    <p class="text-muted mb-0">Accounts are opened for registered users. Ask users to
+      <a href="{% url 'register' %}">register</a> first; they will then appear in the user list here.</p>
+  </div>
+{% else %}
 <form method="post" novalidate>{% csrf_token %}
   {{ formset.management_form }}
   {% for e in formset.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
@@ -14,10 +22,6 @@
     {% endfor %}
   </div>
 
-  {% if not formset.forms.0.fields.user.queryset.exists %}
-    <div class="alert alert-info">There are no registered users without an account.</div>
-  {% endif %}
-
   <div class="d-flex gap-2">
     <button type="button" class="btn btn-outline-primary" id="add-row"><i class="bi bi-plus-lg"></i> Add another account</button>
     <button class="btn btn-primary ms-auto"><i class="bi bi-check-lg"></i> Open accounts</button>
@@ -25,9 +29,11 @@
 </form>
 
 <template id="empty-row">{% with form=formset.empty_form %}{% include "bank/_account_row.html" %}{% endwith %}</template>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
+{% if has_eligible_users %}
 <script>
   const rows = document.getElementById("rows");
   const total = document.getElementById("id_form-TOTAL_FORMS");
@@ -53,4 +59,5 @@
     total.value = rows.children.length;
   });
 </script>
+{% endif %}
 {% endblock %}
